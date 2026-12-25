@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'portfolio-admin-token'
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
 export class ApiError extends Error {
   constructor(message, status, fields) {
@@ -22,7 +23,7 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
 
   let res
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}/api${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,

@@ -1,15 +1,14 @@
 
-# Builds the React site (website + /admin/ dashboard) and publishes it to GitHub Pages.
-# Runs on every push to main that touches the frontend, or manually from the Actions tab.
-
-name: Deploy site to GitHub Pages
+name: Deploy React Portfolio to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
       - "frontend/**"
       - ".github/workflows/deploy-pages.yml"
+
   workflow_dispatch:
 
 permissions:
@@ -24,29 +23,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Check out the code
+      - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Set up GitHub Pages
+      - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Check the API address is set
+      - name: Verify API URL
         env:
           API_URL: ${{ vars.API_URL }}
         run: |
           if [ -z "$API_URL" ]; then
-            echo "::error::Add a repository variable named API_URL (Settings > Secrets and variables > Actions > Variables), for example https://yourname.pythonanywhere.com"
+            echo "::error::Repository variable API_URL is missing."
             exit 1
           fi
 
-      - name: Build the site
+      - name: Build React application
         working-directory: frontend
         env:
           VITE_API_URL: ${{ vars.API_URL }}
@@ -55,21 +55,24 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      - name: Upload the build
+      - name: Configure SPA fallback
+        run: |
+          cp frontend/dist/index.html frontend/dist/404.html
+
+      - name: Upload website artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: frontend/dist
-          
-      - name: Configure SPA fallback
-        run: cp frontend/dist/index.html frontend/dist/404.html
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - name: Publish to GitHub Pages
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
