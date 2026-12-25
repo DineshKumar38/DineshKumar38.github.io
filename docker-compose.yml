@@ -1,0 +1,14 @@
+services:
+  portfolio:
+    build: .
+    restart: unless-stopped
+    env_file: backend/.env
+    environment:
+      DATABASE_PATH: /data/portfolio.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - portfolio-data:/data
+
+volumes:
+  portfolio-data:
