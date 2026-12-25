@@ -14,10 +14,18 @@ COLLECTION_RULE = "<any(" + ", ".join(COLLECTIONS) + "):collection>"
 
 @bp.before_request
 def require_login():
+    # Allow browser CORS preflight requests.
+    if request.method == "OPTIONS":
+        return None
+
+    # Login endpoint does not require an existing token.
     if request.endpoint == "admin.login":
         return None
+
+    # All other admin endpoints require authentication.
     if not is_authorized():
         return jsonify(error="Your session has ended. Log in again."), 401
+
     return None
 
 
